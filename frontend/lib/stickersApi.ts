@@ -122,4 +122,3 @@ export const tap = (id: string, pref: string, color: ColorKey, tapId?: string) =
   sendJson<StickerCount>("POST", `${base}/${id}/tap`, { pref, color, tap_id: tapId });
 export const undoTap = (id: string) => sendJson<StickerCount>("POST", `${base}/${id}/undo`);
 export const resetSurvey = (id: string) => sendJson<{ ok: boolean }>("POST", `${base}/${id}/reset`);
-export const csvPath = (id: string, includeZero: boolean) => `${base}/${id}/csv?include_zero=${includeZero}`;

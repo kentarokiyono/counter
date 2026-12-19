@@ -5,6 +5,7 @@
 
 | 知りたいこと | 見るファイル |
 |---|---|
+| シール集計だけ先に使う（サーバー不要） | `docs/COUNTER.md` |
 | 初めて立ち上げる | `docs/SETUP.md` |
 | 構成・設定値・保守 | `DEPLOY.md` |
 
@@ -27,6 +28,7 @@
 frontend/   Next.js 16 + Tailwind CSS 4（Vercel）
 backend/    FastAPI（Render）。Supabase には backend だけが service_role で接続
 schema.sql  Supabase（PostgreSQL）のテーブル・関数。SQL Editor で全体を実行（何度実行しても安全）
+counter.sql カウンター単体モード用（合言葉付きの関数・公開キーでの読み取り・Realtime）
 .github/    CI（テスト・型チェック・E2E）、毎朝のまとめ、週1バックアップ
 ```
 
