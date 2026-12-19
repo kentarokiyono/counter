@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { COUNTER_ONLY, isCounterPath } from "@/lib/counterMode";
 import { AUTH_EXPIRED_EVENT, AUTH_PROVIDER, MeMember, fetchMe, installFetchAuth, signIn, signOut } from "@/lib/auth";
 import { getSupabaseClient } from "@/lib/supabase";
 import { AuthContext } from "@/lib/self";
@@ -60,7 +62,22 @@ function oauthError(): string | null {
   return q.get("error_description") || h.get("error_description") || q.get("error") || h.get("error");
 }
 
+/** 単体モードでは、カウンター以外のURLをカウンターへ移す */
+function ToCounter() {
+  const router = useRouter();
+  useEffect(() => router.replace("/counter"), [router]);
+  return <div className="flex min-h-screen items-center justify-center bg-grouped text-sm text-label-3">読み込み中...</div>;
+}
+
 export default function AuthGate({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  // カウンターはログインなし（合言葉は CounterShell が確かめる）
+  if (isCounterPath(pathname)) return <>{children}</>;
+  if (COUNTER_ONLY) return <ToCounter />;
+  return <AuthGateInner>{children}</AuthGateInner>;
+}
+
+function AuthGateInner({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<State>({ kind: "checking" });
   const [busy, setBusy] = useState(false);
 

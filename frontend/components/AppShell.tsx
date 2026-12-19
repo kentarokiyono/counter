@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { isCounterPath } from "@/lib/counterMode";
 import Sidebar from "@/components/Sidebar";
 import StatusBar from "@/components/StatusBar";
 import TabBar from "@/components/TabBar";
@@ -95,6 +96,11 @@ function usePwa(): boolean {
 }
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
+  if (isCounterPath(usePathname())) return <>{children}</>;
+  return <AppShellInner>{children}</AppShellInner>;
+}
+
+function AppShellInner({ children }: { children: React.ReactNode }) {
   const online = usePwa();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);

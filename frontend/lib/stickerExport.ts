@@ -1,7 +1,6 @@
 // シール集計の書き出し（CSV・PDF）。外部サービスには送らず、手元に保存する。
-import { API_BASE } from "./auth";
 import { safeFileName, saveFile } from "./saveFile";
-import { COLOR_HEX, Grid, PREFS, Survey, colorTotal, csvPath, grandTotal, prefTotal } from "./stickersApi";
+import { COLOR_HEX, Grid, PREFS, Survey, colorTotal, grandTotal, prefTotal } from "./stickersApi";
 
 function stamp(): string {
   const d = new Date();
@@ -9,16 +8,30 @@ function stamp(): string {
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;
 }
 
-/** CSV（サーバーで作る。Excel で文字化けしない BOM 付き） */
-export function saveStickerCsv(survey: Survey, includeZero: boolean) {
+function csvCell(v: string | number): string {
+  const t = String(v);
+  return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+}
+
+/** 集計表の CSV（都道府県 × 色 + 計、最後に合計行） */
+export function stickerCsv(survey: Survey, grid: Grid, includeZero: boolean): string {
+  const colors = survey.colors;
+  const rows: (string | number)[][] = [["都道府県", ...colors.map((c) => c.label), "計"]];
+  for (const p of PREFS) {
+    const total = prefTotal(grid, p);
+    if (!includeZero && total === 0) continue;
+    rows.push([p, ...colors.map((c) => grid[p]?.[c.key] ?? 0), total]);
+  }
+  rows.push(["合計", ...colors.map((c) => colorTotal(grid, c.key)), grandTotal(grid)]);
+  return rows.map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+}
+
+/** CSV を保存（Excel で文字化けしないよう BOM 付き） */
+export function saveStickerCsv(survey: Survey, grid: Grid, includeZero: boolean) {
   return saveFile(
     `${safeFileName(survey.title, "シール集計")}_${stamp()}.csv`,
     { description: "CSV（Excel）", accept: { "text/csv": [".csv"] } },
-    async () => {
-      const res = await fetch(`${API_BASE}${csvPath(survey.id, includeZero)}`, { cache: "no-store" });
-      if (!res.ok) throw new Error(`書き出せませんでした（HTTP ${res.status}）`);
-      return res.blob();
-    }
+    () => new Blob(["\ufeff", stickerCsv(survey, grid, includeZero)], { type: "text/csv;charset=utf-8" })
   );
 }
 
